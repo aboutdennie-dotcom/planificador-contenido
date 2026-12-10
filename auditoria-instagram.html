@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini Auditoría de Instagram para Negocios</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #e1306c;
+      --primary-hover: #c12258;
+      --primary-soft: #fdf2f8;
+      --accent: #4f46e5;
+      --high: #dc2626;
+      --high-bg: #fef2f2;
+      --med: #d97706;
+      --med-bg: #fffbeb;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #fdf2f8 0%, var(--bg) 240px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 36px 16px 64px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #fbcfe8;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .step-pill {
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .step-pill.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    .step-pill.done {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #a7f3d0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .progress-wrap {
+      margin-bottom: 20px;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 20%;
+      transition: width 0.25s ease;
+    }
+
+    .question-area {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .question-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
+    }
+
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: #fff9fb;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 600;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: background-color 0.15s, opacity 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .score-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+
+    .score-number {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .score-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .section-heading {
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .recommendations {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .rec-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #ffffff;
+    }
+
+    .rec-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rec-area {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .priority-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .priority-high {
+      background: var(--high-bg);
+      color: var(--high);
+    }
+
+    .priority-med {
+      background: var(--med-bg);
+      color: var(--med);
+    }
+
+    .priority-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .rec-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .rec-desc {
+      font-size: 0.92rem;
+      color: #334155;
+    }
+
+    .cta-banner {
+      background: var(--primary-soft);
+      border: 1px solid #fbcfe8;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .cta-banner h3 {
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+    }
+
+    .cta-banner p {
+      font-size: 0.9rem;
+      color: #475569;
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .field textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .success-box {
+      background: var(--ok-bg);
+      border: 1px solid #a7f3d0;
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .success-box h3 {
+      color: var(--ok);
+      margin-bottom: 6px;
+    }
+
+    .summary-pre {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      margin: 12px 0 16px;
+      color: #334155;
+    }
+
+    .copy-feedback {
+      font-size: 0.85rem;
+      color: var(--ok);
+      font-weight: 600;
+      margin-left: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <span class="badge">Para pequeños negocios</span>
+      <h1>Mini Auditoría de Instagram</h1>
+      <p class="subtitle">Responde 5 preguntas sobre tu perfil y descubre las 3 mejoras con más impacto.</p>
+    </header>
+
+    <div class="stepper" aria-label="Progreso del flujo">
+      <span class="step-pill active" id="pill-1">1. Cuestionario</span>
+      <span class="step-pill" id="pill-2">2. Resultados</span>
+      <span class="step-pill" id="pill-3">3. Revisión personalizada</span>
+    </div>
+
+    <!-- PASO 1: CUESTIONARIO -->
+    <section class="card" id="step-quiz">
+      <div class="progress-wrap">
+        <div class="progress-meta">
+          <span id="question-counter">Pregunta 1 de 5</span>
+          <span id="progress-percent">20%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="question-area" id="question-area"></div>
+      <h2 class="question-title" id="question-title"></h2>
+      <div class="options" id="options-container"></div>
+
+      <div class="nav-row">
+        <button type="button" class="btn btn-secondary" id="prev-btn">Anterior</button>
+        <button type="button" class="btn btn-primary" id="next-btn" disabled>Siguiente</button>
+      </div>
+    </section>
+
+    <!-- PASO 2: RESULTADOS -->
+    <section class="card hidden" id="step-results">
+      <div class="score-box">
+        <div>
+          <div class="score-label">Diagnóstico inicial de tu perfil</div>
+          <h2 id="score-status" style="font-size: 1.2rem; margin-top: 2px;"></h2>
+        </div>
+        <div class="score-number" id="score-value">0 / 15</div>
+      </div>
+
+      <h3 class="section-heading">Tus 3 mejoras concretas</h3>
+      <div class="recommendations" id="recommendations-list"></div>
+
+      <div class="cta-banner">
+        <h3>¿Quieres que revise tu cuenta contigo?</h3>
+        <p>Pide una revisión personalizada con tus respuestas ya adjuntas y recibe sugerencias adaptadas a tu negocio.</p>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn btn-secondary" id="restart-btn">Repetir cuestionario</button>
+        <button type="button" class="btn btn-primary" id="go-request-btn">Pedir revisión personalizada</button>
+      </div>
+    </section>
+
+    <!-- PASO 3: SOLICITUD DE REVISIÓN -->
+    <section class="card hidden" id="step-request">
+      <h2 class="section-heading" style="font-size: 1.25rem; margin-bottom: 6px;">Solicitar revisión personalizada</h2>
+      <p class="subtitle" style="margin-bottom: 18px;">Deja tus datos para preparar tu revisión en base a las 5 respuestas de tu auditoría.</p>
+
+      <form id="request-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="biz-name">Nombre de tu negocio</label>
+            <input type="text" id="biz-name" placeholder="Ej. Panadería La Espiga" required />
+          </div>
+          <div class="field">
+            <label for="ig-handle">Usuario de Instagram</label>
+            <input type="text" id="ig-handle" placeholder="Ej. @panaderialaespiga" required />
+          </div>
+          <div class="field">
+            <label for="contact-info">WhatsApp o correo de contacto</label>
+            <input type="text" id="contact-info" placeholder="Ej. +34 600 000 000 o hola@tunegocio.com" required />
+          </div>
+          <div class="field">
+            <label for="main-goal">¿Qué te gustaría mejorar primero? (opcional)</label>
+            <textarea id="main-goal" placeholder="Ej. Recibir más mensajes de clientes locales o mejorar mis Reels"></textarea>
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn btn-secondary" id="back-results-btn">Volver a resultados</button>
+          <button type="submit" class="btn btn-primary">Enviar solicitud</button>
+        </div>
+      </form>
+
+      <div class="hidden" id="request-confirmation">
+        <div class="success-box">
+          <h3>¡Solicitud de revisión guardada!</h3>
+          <p>Ya tienes listo el resumen de tu mini auditoría junto con los datos de tu perfil.</p>
+        </div>
+
+        <p style="font-size: 0.9rem; font-weight: 600;">Resumen generado:</p>
+        <pre class="summary-pre" id="summary-preview"></pre>
+
+        <div class="nav-row" style="align-items: center; flex-wrap: wrap;">
+          <div>
+            <button type="button" class="btn btn-primary" id="copy-summary-btn">Copiar resumen</button>
+            <span class="copy-feedback hidden" id="copy-feedback">¡Copiado!</span>
+          </div>
+          <button type="button" class="btn btn-secondary" id="new-audit-btn">Hacer nueva auditoría</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: "bio",
+        area: "Biografía y claridad",
+        question: "Cuando alguien entra a tu perfil, ¿entiende en 3 segundos qué vendes y cómo comprarte?",
+        options: [
+          {
+            label: "Sí, explica qué hago, para quién y tiene enlace o llamada a la acción clara.",
+            score: 3,
+            priority: "ok",
+            recTitle: "Afina tu enlace de biografía para convertir mejor",
+            recDesc: "Tu bio ya comunica bien. Añade un único botón principal hacia tu producto estrella o WhatsApp directo para evitar que el cliente se pierda entre demasiados enlaces."
+          },
+          {
+            label: "Dice qué vendo, pero falta una llamada a la acción o un enlace claro.",
+            score: 2,
+            priority: "med",
+            recTitle: "Añade una llamada a la acción directa en la última línea de tu bio",
+            recDesc: "Cierra tu biografía con una instrucción concreta como 'Pide tu presupuesto por DM' o 'Compra aquí 👇' justo encima del enlace."
+          },
+          {
+            label: "Es muy general, no explica bien lo que ofreces o no tiene enlace útil.",
+            score: 1,
+            priority: "high",
+            recTitle: "Reescribe tu biografía con la fórmula de 3 líneas",
+            recDesc: "Usa esta estructura: Línea 1 (qué vendes y a quién ayudas), Línea 2 (tu diferencial o ciudad), Línea 3 (cómo comprar o pedir cita + enlace directo)."
+          }
+        ]
+      },
+      {
+        id: "frequency",
+        area: "Constancia de publicación",
+        question: "¿Con qué frecuencia publicas contenido en tu feed o Reels?",
+        options: [
+          {
+            label: "De 3 a 5 veces por semana de forma constante.",
+            score: 3,
+            priority: "ok",
+            recTitle: "Reutiliza tus mejores publicaciones cada 6 u 8 semanas",
+            recDesc: "Ya tienes buen ritmo. Identifica tus 3 posts con más guardados o mensajes y vuelve a publicarlos en otro formato (de carrusel a Reel o viceversa)."
+          },
+          {
+            label: "1 o 2 veces por semana, según el tiempo que tenga.",
+            score: 2,
+            priority: "med",
+            recTitle: "Bloquea 1 hora semanal para dejar 3 publicaciones listas",
+            recDesc: "Subir de 1 a 3 publicaciones semanales mejora mucho el alcance. Graba 2 vídeos cortos de producto/proceso y crea 1 carrusel resolviendo una duda frecuente."
+          },
+          {
+            label: "Muy poco, o paso semanas sin publicar nada.",
+            score: 1,
+            priority: "high",
+            recTitle: "Empieza con un objetivo realista de 2 días fijos a la semana",
+            recDesc: "No busques publicar todos los días. Elige martes y viernes para subir contenido sencillo: un vídeo corto mostrando cómo trabajas y una foto con historia o caso real."
+          }
+        ]
+      },
+      {
+        id: "content",
+        area: "Variedad de contenido",
+        question: "¿Qué tipo de contenido predomina en tu perfil?",
+        options: [
+          {
+            label: "Combino Reels, carruseles con consejos/valor y resultados de clientes.",
+            score: 3,
+            priority: "ok",
+            recTitle: "Crea una serie semanal reconocible para fidelizar audiencia",
+            recDesc: "Ponle nombre fijo a una sección (ej. 'Consejo del jueves' o 'Antes y después') para que tus seguidores reconozcan tu estilo al instante."
+          },
+          {
+            label: "Casi todo son fotos de productos, ofertas o promociones directas.",
+            score: 2,
+            priority: "med",
+            recTitle: "Equilibra venta con contenido útil usando la regla 70/30",
+            recDesc: "Por cada publicación de venta directa, sube dos que resuelvan dudas, muestren el proceso detrás de cámaras o expliquen cómo elegir o usar tu producto."
+          },
+          {
+            label: "Subo contenido improvisado, sin pilares ni objetivo definido.",
+            score: 1,
+            priority: "high",
+            recTitle: "Define 3 pilares de contenido antes de publicar",
+            recDesc: "Alterna siempre entre: 1) Educar (dudas de clientes), 2) Mostrar prueba real (testimonios o entregas) y 3) Vender (oferta clara con precio o cómo pedirlo)."
+          }
+        ]
+      },
+      {
+        id: "stories",
+        area: "Historias e interacción",
+        question: "¿Cómo utilizas las historias (Stories) y los mensajes diarios?",
+        options: [
+          {
+            label: "Subo historias casi a diario usando encuestas, cajitas o enlaces.",
+            score: 3,
+            priority: "ok",
+            recTitle: "Convierte las interacciones en historias en conversaciones por DM",
+            recDesc: "Cuando alguien vote en una encuesta sobre un problema o producto, escríbele un mensaje corto y amable ofreciendo ayuda sin presionar."
+          },
+          {
+            label: "Subo historias de vez en cuando, pero casi nadie responde o interactúa.",
+            score: 2,
+            priority: "med",
+            recTitle: "Incluye un sticker interactivo fácil en tu primera historia del día",
+            recDesc: "Empieza con encuestas de 2 opciones simples ('¿Prefieres A o B?') para reactivar el algoritmo y acostumbrar a tus clientes a interactuar."
+          },
+          {
+            label: "Casi no publico historias o tardo días en responder comentarios/DMs.",
+            score: 1,
+            priority: "high",
+            recTitle: "Activa 3 historias rápidas al día mostrando tu negocio en marcha",
+            recDesc: "No necesitas producción: muestra 1 foto preparando un pedido, 1 duda frecuente respondida a cámara o texto y 1 enlace/sticker hacia tu producto o WhatsApp."
+          }
+        ]
+      },
+      {
+        id: "highlights",
+        area: "Destacados y conversión",
+        question: "¿Tienes historias destacadas ordenadas para guiar a quien visita tu perfil?",
+        options: [
+          {
+            label: "Sí, tengo destacados claros (servicios, reseñas, cómo comprar).",
+            score: 3,
+            priority: "ok",
+            recTitle: "Fija 3 publicaciones clave arriba del feed para reforzar tus destacados",
+            recDesc: "Usa los 3 pines del perfil para fijar: quién eres, tu servicio/producto principal y opiniones de clientes satisfechos."
+          },
+          {
+            label: "Tengo destacados, pero están desordenados o desactualizados.",
+            score: 2,
+            priority: "med",
+            recTitle: "Limpia tus destacados y deja máximo 4 carpetas útiles",
+            recDesc: "Elimina historias viejas y organiza solo 4 portadas claras: 'Empieza aquí', 'Catálogo/Servicios', 'Clientes' y 'Cómo pedir'."
+          },
+          {
+            label: "No tengo destacados o no ayudan a entender precios ni cómo comprar.",
+            score: 1,
+            priority: "high",
+            recTitle: "Crea hoy 3 destacados básicos para no perder ventas frías",
+            recDesc: "Arma tres carpetas mínimas: 1) Qué vendes y precios orientativos, 2) Testimonios o trabajos reales y 3) Paso a paso para comprar o reservar."
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_REQUESTS_KEY = "mini_auditoria_ig_solicitudes";
+
+    let currentIndex = 0;
+    const answers = new Array(QUESTIONS.length).fill(null);
+    let lastTopRecommendations = [];
+    let lastTotalScore = 0;
+
+    const pill1 = document.getElementById("pill-1");
+    const pill2 = document.getElementById("pill-2");
+    const pill3 = document.getElementById("pill-3");
+
+    const stepQuiz = document.getElementById("step-quiz");
+    const stepResults = document.getElementById("step-results");
+    const stepRequest = document.getElementById("step-request");
+
+    const counterEl = document.getElementById("question-counter");
+    const percentEl = document.getElementById("progress-percent");
+    const fillEl = document.getElementById("progress-fill");
+    const areaEl = document.getElementById("question-area");
+    const titleEl = document.getElementById("question-title");
+    const optionsEl = document.getElementById("options-container");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    const scoreStatusEl = document.getElementById("score-status");
+    const scoreValueEl = document.getElementById("score-value");
+    const recsListEl = document.getElementById("recommendations-list");
+    const restartBtn = document.getElementById("restart-btn");
+    const goRequestBtn = document.getElementById("go-request-btn");
+
+    const requestForm = document.getElementById("request-form");
+    const backResultsBtn = document.getElementById("back-results-btn");
+    const confirmationBox = document.getElementById("request-confirmation");
+    const summaryPreviewEl = document.getElementById("summary-preview");
+    const copySummaryBtn = document.getElementById("copy-summary-btn");
+    const copyFeedbackEl = document.getElementById("copy-feedback");
+    const newAuditBtn = document.getElementById("new-audit-btn");
+
+    function setActiveStep(step) {
+      stepQuiz.classList.toggle("hidden", step !== 1);
+      stepResults.classList.toggle("hidden", step !== 2);
+      stepRequest.classList.toggle("hidden", step !== 3);
+
+      pill1.className = "step-pill" + (step === 1 ? " active" : " done");
+      pill2.className = "step-pill" + (step === 2 ? " active" : step > 2 ? " done" : "");
+      pill3.className = "step-pill" + (step === 3 ? " active" : "");
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIndex];
+      const stepNum = currentIndex + 1;
+      const pct = Math.round((stepNum / QUESTIONS.length) * 100);
+
+      counterEl.textContent = `Pregunta ${stepNum} de ${QUESTIONS.length}`;
+      percentEl.textContent = `${pct}%`;
+      fillEl.style.width = `${pct}%`;
+
+      areaEl.textContent = q.area;
+      titleEl.textContent = q.question;
+      optionsEl.innerHTML = "";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (answers[currentIndex] === idx ? " selected" : "");
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          answers[currentIndex] = idx;
+          renderQuestion();
+        });
+        optionsEl.appendChild(btn);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.disabled = answers[currentIndex] === null;
+      nextBtn.textContent = currentIndex === QUESTIONS.length - 1 ? "Ver mis 3 mejoras" : "Siguiente";
+    }
+
+    function showResults() {
+      const selected = QUESTIONS.map((q, i) => ({
+        area: q.area,
+        question: q.question,
+        choice: q.options[answers[i]]
+      }));
+
+      lastTotalScore = selected.reduce((sum, item) => sum + item.choice.score, 0);
+
+      let statusText = "Perfil con margen urgente de mejora";
+      if (lastTotalScore >= 13) {
+        statusText = "Perfil sólido listo para optimizar";
+      } else if (lastTotalScore >= 9) {
+        statusText = "Buena base, pero estás dejando ventas en la mesa";
+      }
+
+      scoreStatusEl.textContent = statusText;
+      scoreValueEl.textContent = `${lastTotalScore} / 15`;
+
+      // Ordenar de menor puntuación (mayor urgencia) a mayor puntuación y tomar exactamente 3 mejoras
+      const prioritized = [...selected].sort((a, b) => a.choice.score - b.choice.score);
+      lastTopRecommendations = prioritized.slice(0, 3);
+
+      recsListEl.innerHTML = "";
+      lastTopRecommendations.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "rec-card";
+
+        const priorityMap = {
+          high: { text: "Prioridad alta", cls: "priority-high" },
+          med: { text: "Mejora clave", cls: "priority-med" },
+          ok: { text: "Optimización", cls: "priority-ok" }
+        };
+        const pInfo = priorityMap[item.choice.priority];
+
+        card.innerHTML = `
+          <div class="rec-header">
+            <span class="rec-area">Mejora ${index + 1} · ${item.area}</span>
+            <span class="priority-tag ${pInfo.cls}">${pInfo.text}</span>
+          </div>
+          <h4 class="rec-title"></h4>
+          <p class="rec-desc"></p>
+        `;
+        card.querySelector(".rec-title").textContent = item.choice.recTitle;
+        card.querySelector(".rec-desc").textContent = item.choice.recDesc;
+        recsListEl.appendChild(card);
+      });
+
+      setActiveStep(2);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetAll() {
+      currentIndex = 0;
+      answers.fill(null);
+      requestForm.reset();
+      requestForm.classList.remove("hidden");
+      confirmationBox.classList.add("hidden");
+      copyFeedbackEl.classList.add("hidden");
+      setActiveStep(1);
+      renderQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (answers[currentIndex] === null) return;
+      if (currentIndex < QUESTIONS.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    restartBtn.addEventListener("click", resetAll);
+
+    goRequestBtn.addEventListener("click", () => {
+      requestForm.classList.remove("hidden");
+      confirmationBox.classList.add("hidden");
+      setActiveStep(3);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    backResultsBtn.addEventListener("click", () => {
+      setActiveStep(2);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    requestForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const bizName = document.getElementById("biz-name").value.trim();
+      const rawHandle = document.getElementById("ig-handle").value.trim();
+      const handle = rawHandle.startsWith("@") ? rawHandle : `@${rawHandle}`;
+      const contact = document.getElementById("contact-info").value.trim();
+      const goal = document.getElementById("main-goal").value.trim();
+
+      const recsText = lastTopRecommendations
+        .map((r, i) => `${i + 1}. [${r.area}] ${r.choice.recTitle}`)
+        .join("\n");
+
+      const summary = [
+        `SOLICITUD DE REVISIÓN PERSONALIZADA`,
+        `Negocio: ${bizName}`,
+        `Instagram: ${handle}`,
+        `Contacto: ${contact}`,
+        goal ? `Objetivo: ${goal}` : null,
+        `Puntuación auditoría: ${lastTotalScore}/15`,
+        ``,
+        `Top 3 mejoras detectadas:`,
+        recsText
+      ]
+        .filter((line) => line !== null)
+        .join("\n");
+
+      const saved = JSON.parse(localStorage.getItem(STORAGE_REQUESTS_KEY) || "[]");
+      saved.push({
+        createdAt: new Date().toISOString(),
+        bizName,
+        handle,
+        contact,
+        goal,
+        score: lastTotalScore,
+        recommendations: lastTopRecommendations.map((r) => r.choice.recTitle)
+      });
+      localStorage.setItem(STORAGE_REQUESTS_KEY, JSON.stringify(saved));
+
+      summaryPreviewEl.textContent = summary;
+      requestForm.classList.add("hidden");
+      confirmationBox.classList.remove("hidden");
+      copyFeedbackEl.classList.add("hidden");
+      pill3.className = "step-pill done";
+    });
+
+    copySummaryBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(summaryPreviewEl.textContent);
+        copyFeedbackEl.classList.remove("hidden");
+      } catch {
+        copyFeedbackEl.textContent = "Selecciona y copia el texto manualmente.";
+        copyFeedbackEl.classList.remove("hidden");
+      }
+    });
+
+    newAuditBtn.addEventListener("click", resetAll);
+
+    renderQuestion();
+  </script>
+</body>
+</html>
